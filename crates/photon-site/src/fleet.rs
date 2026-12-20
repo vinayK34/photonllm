@@ -216,6 +216,9 @@ pub struct LbResult {
     /// Per-request decode speed (tokens/s after the first token), median.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_tps_p50: Option<f64>,
+    /// Median stream events per request. Few events = buffered answer (speed unmeasurable).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chunks_p50: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_tokens_mean: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -224,10 +227,22 @@ pub struct LbResult {
     pub error: Option<String>,
 }
 
+/// Below this many stream events per answer, "tokens per second" would divide by a burst
+/// of a few milliseconds and report nonsense (e.g. 18,000 tok/s). Such runs are "buffered".
+pub const MIN_STREAM_CHUNKS: f64 = 8.0;
+
 impl LbResult {
     /// Usable for ranking: at least one request succeeded.
     pub fn ok(&self) -> bool {
         self.failures < self.requests && self.ttft_p50_ms.is_some()
+    }
+
+    /// Output speed, only when the answer actually streamed in enough pieces to measure it.
+    pub fn measured_tps(&self) -> Option<f64> {
+        match self.chunks_p50 {
+            Some(c) if c >= MIN_STREAM_CHUNKS => self.output_tps_p50,
+            _ => None,
+        }
     }
 }
 
@@ -279,6 +294,7 @@ pub async fn run_entry(fleet: &Fleet, e: &Entry) -> anyhow::Result<Outcome> {
         itl_p99_ms: l.itl_ms.as_ref().map(|x| x.p99),
         e2e_p50_ms: p50(&l.e2e_ms),
         output_tps_p50: p50(&l.decode_tps),
+        chunks_p50: o.stream.chunks_per_request.as_ref().map(|s| s.p50),
         output_tokens_mean: l.output_tokens.as_ref().map(|x| x.mean),
         http,
         error: o.errors.examples.first().cloned(),

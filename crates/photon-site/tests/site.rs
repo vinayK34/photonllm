@@ -82,3 +82,37 @@ entries:
     let hist = photon_site::data::load(&data).unwrap();
     assert_eq!(hist["fast-one"].len(), 2);
 }
+
+/// An endpoint that sends the whole answer in one burst must not get a (fake) speed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn buffered_answers_get_no_speed() {
+    let burst = photon_mock::spawn(
+        photon_mock::MockConfig { ttft_ms: 40.0, itl_ms: 1.0, tokens_per_chunk: 1000, ..Default::default() },
+        "127.0.0.1:0".parse().unwrap(),
+    )
+    .await
+    .unwrap();
+    let yaml = format!(
+        r#"
+region: test
+profile: {{ input_tokens: 16, output_tokens: 40, requests: 2, warmup_requests: 0, timeout_s: 10 }}
+entries:
+  - {{ id: bursty, name: Bursty, provider: P, protocol: openai, url: "http://{burst}/v1", model: m }}
+"#
+    );
+    let fleet: Fleet = serde_yaml::from_str(&yaml).unwrap();
+    let data = temp_dir("burst-data");
+    let out = temp_dir("burst-out");
+    let Outcome::Measured(r) = run_entry(&fleet, &fleet.entries[0]).await.unwrap() else { panic!("skipped") };
+    assert!(r.ok());
+    assert!(r.output_tps_p50.unwrap() > 10_000.0, "raw formula explodes on a burst: {:?}", r.output_tps_p50);
+    assert_eq!(r.measured_tps(), None);
+    photon_site::data::append(&data, &r).unwrap();
+    photon_site::write_site(&fleet, &data, &out).unwrap();
+    let index = std::fs::read_to_string(out.join("index.html")).unwrap();
+    assert!(index.contains(">buffered<"), "buffered badge shown");
+    assert!(!index.contains("000 tok/s"), "no absurd speed printed");
+    let open: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("data/latest.json")).unwrap()).unwrap();
+    assert!(open["entries"][0]["output_tps"].is_null());
+}

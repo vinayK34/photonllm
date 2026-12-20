@@ -39,6 +39,9 @@ entries:
     url: https://api.groq.com/openai/v1
     model: llama-3.1-8b-instant
     api_key_env: GROQ_API_KEY
+    # First run (2026-12-20): HTTP 404 model_not_found for this API key. Check the
+    # model list in the Groq console playground, then fix `model` and re-enable.
+    enabled: false
 
   - id: groq-llama-3-3-70b-versatile
     name: Llama 3.3 70B
@@ -47,6 +50,9 @@ entries:
     url: https://api.groq.com/openai/v1
     model: llama-3.3-70b-versatile
     api_key_env: GROQ_API_KEY
+    # First run (2026-12-20): HTTP 404 model_not_found for this API key. Check the
+    # model list in the Groq console playground, then fix `model` and re-enable.
+    enabled: false
 
   - id: groq-gpt-oss-120b
     name: GPT-OSS 120B

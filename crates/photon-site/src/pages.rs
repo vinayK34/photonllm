@@ -38,6 +38,8 @@ pub struct Row<'a> {
     pub last_ok: Option<DateTime<Utc>>,
     pub stale: bool,
     pub runs: usize,
+    /// Answers arrive in a few big pieces, so per-token speed cannot be measured.
+    pub buffered: bool,
 }
 
 fn median(mut v: Vec<f64>) -> Option<f64> {
@@ -68,14 +70,17 @@ pub fn rows<'a>(fleet: &'a Fleet, hist: &'a BTreeMap<String, Vec<LbResult>>, now
                 e,
                 hist: h,
                 ttft: m(|r| r.ttft_p50_ms),
-                tps: m(|r| r.output_tps_p50),
+                tps: m(|r| r.measured_tps()),
                 e2e: m(|r| r.e2e_p50_ms),
-                tpot: m(|r| r.tpot_p50_ms),
+                tpot: m(|r| r.measured_tps().and(r.tpot_p50_ms)),
                 error_rate: if total > 0 { failed as f64 / total as f64 } else { 0.0 },
                 price: e.pricing.as_ref().map(|p| (3.0 * p.input_per_mtok + p.output_per_mtok) / 4.0),
                 last_ok,
                 stale: last_ok.is_none_or(|t| now - t > Duration::hours(STALE_AFTER_H)),
                 runs: ok.len(),
+                // Only runs that recorded their chunk count can prove buffering (older history did not).
+                buffered: ok.iter().any(|r| r.chunks_p50.is_some())
+                    && ok.iter().filter(|r| r.chunks_p50.is_some()).all(|r| r.measured_tps().is_none()),
             }
         })
         .collect()
@@ -180,7 +185,7 @@ fn board_table(rows: &[Row], show_rank: bool) -> String {
             .hist
             .iter()
             .filter(|x| x.ok() && Utc::now() - x.ts < Duration::days(7))
-            .filter_map(|x| x.output_tps_p50)
+            .filter_map(|x| x.measured_tps())
             .collect();
         let status = if r.runs == 0 {
             r#" <span class="badge"><span aria-hidden="true" class="st-serious">■</span> no data</span>"#.to_string()
@@ -205,7 +210,7 @@ fn board_table(rows: &[Row], show_rank: bool) -> String {
             esc(&r.e.provider),
             num_attr(r.tps.map(|v| -v)),
             r.tps.map(|v| v / max_tps * 100.0).unwrap_or(0.0),
-            tps(r.tps),
+            speed_cell(r),
             num_attr(r.ttft),
             ms(r.ttft),
             num_attr(r.e2e),
@@ -219,6 +224,16 @@ fn board_table(rows: &[Row], show_rank: bool) -> String {
     }
     s.push_str("</tbody></table></div>");
     s
+}
+
+const BUFFERED_HELP: &str = "This endpoint sends its answer in a few large pieces (for example after silent thinking), so tokens per second cannot be measured honestly. TTFT and end-to-end latency are still exact.";
+
+fn speed_cell(r: &Row) -> String {
+    if r.tps.is_none() && r.buffered {
+        format!(r#"<span class="badge" title="{}">buffered</span>"#, esc(BUFFERED_HELP))
+    } else {
+        tps(r.tps)
+    }
 }
 
 fn sponsor_box(fleet: &Fleet) -> String {
@@ -362,8 +377,10 @@ fn entry_page(fleet: &Fleet, rows: &[Row], r: &Row) -> Page {
     );
     let _ = write!(
         b,
-        r#"<div class="stats"><div class="stat"><div class="stat-label">Output speed</div><div class="stat-value">{}</div><div class="stat-sub">median, per request</div></div><div class="stat"><div class="stat-label">Time to first token</div><div class="stat-value">{}</div><div class="stat-sub">median</div></div><div class="stat"><div class="stat-label">End-to-end</div><div class="stat-value">{}</div><div class="stat-sub">{}→{} tokens</div></div><div class="stat"><div class="stat-label">Time per token</div><div class="stat-value">{}</div><div class="stat-sub">after the first</div></div><div class="stat"><div class="stat-label">Error rate</div><div class="stat-value">{}</div><div class="stat-sub">last {} runs</div></div><div class="stat"><div class="stat-label">Price</div><div class="stat-value">{}</div><div class="stat-sub">per 1M tokens, blended</div></div></div>"#,
-        tps(r.tps),
+        r#"<div class="stats"><div class="stat" title="{}"><div class="stat-label">Output speed</div><div class="stat-value">{}</div><div class="stat-sub">{}</div></div><div class="stat"><div class="stat-label">Time to first token</div><div class="stat-value">{}</div><div class="stat-sub">median</div></div><div class="stat"><div class="stat-label">End-to-end</div><div class="stat-value">{}</div><div class="stat-sub">{}→{} tokens</div></div><div class="stat"><div class="stat-label">Time per token</div><div class="stat-value">{}</div><div class="stat-sub">after the first</div></div><div class="stat"><div class="stat-label">Error rate</div><div class="stat-value">{}</div><div class="stat-sub">last {} runs</div></div><div class="stat"><div class="stat-label">Price</div><div class="stat-value">{}</div><div class="stat-sub">per 1M tokens, blended</div></div></div>"#,
+        if r.buffered { esc(BUFFERED_HELP) } else { String::new() },
+        if r.buffered && r.tps.is_none() { "buffered".to_string() } else { tps(r.tps) },
+        if r.buffered && r.tps.is_none() { "answer arrives in large pieces" } else { "median, per request" },
         ms(r.ttft),
         ms(r.e2e),
         fleet.profile.input_tokens,
@@ -376,7 +393,7 @@ fn entry_page(fleet: &Fleet, rows: &[Row], r: &Row) -> Page {
     let _ = write!(
         b,
         r#"<div class="grid2"><div class="card"><h3>Output speed, last 30 days</h3>{}</div><div class="card"><h3>Time to first token, last 30 days</h3>{}</div><div class="card"><h3>End-to-end latency, last 30 days</h3>{}</div><div class="card"><h3>Reproduce this benchmark</h3><p class="muted small">Save as <code>bench.yaml</code>, set the key variable, then run <code>photonllm run bench.yaml</code>. <a href="/download/">Get photonllm</a>.</p><pre class="code">{}</pre></div></div>"#,
-        svg::line(&series(|x| x.output_tps_p50), "output speed", &|v| format!("{v:.0} tok/s")),
+        svg::line(&series(|x| x.measured_tps()), "output speed", &|v| format!("{v:.0} tok/s")),
         svg::line(&series(|x| x.ttft_p50_ms), "time to first token", &|v| ms(Some(v))),
         svg::line(&series(|x| x.e2e_p50_ms), "end-to-end latency", &|v| ms(Some(v))),
         esc(&reproduce_yaml(fleet, e))
@@ -596,7 +613,7 @@ fn methodology_page(fleet: &Fleet) -> Page {
 <h2>Metrics</h2>
 <dl class="kv">
 <dt>Time to first token (TTFT)</dt><dd>Request sent → first generated token received (reasoning or answer). Includes network, queueing and prompt processing.</dd>
-<dt>Output speed</dt><dd>Per request: (output tokens − 1) ÷ (end-to-end − TTFT), in tokens per second. The median across requests is shown.</dd>
+<dt>Output speed</dt><dd>Per request: (output tokens − 1) ÷ (end-to-end − TTFT), in tokens per second. The median across requests is shown. It is only reported when the answer actually streams in at least {min_chunks} pieces; endpoints that buffer the answer (for example after silent thinking) are marked <em>buffered</em> instead of showing an impossible number.</dd>
 <dt>End-to-end latency</dt><dd>Request sent → last byte of the response.</dd>
 <dt>Time per output token</dt><dd>(End-to-end − TTFT) ÷ (output tokens − 1).</dd>
 <dt>Error rate</dt><dd>Failed requests (HTTP errors, timeouts after {}s, broken streams, empty answers) over all requests in the latest runs.</dd>
@@ -616,7 +633,8 @@ fn methodology_page(fleet: &Fleet) -> Page {
         p.requests,
         p.warmup_requests,
         p.timeout_s,
-        esc(&fleet.region)
+        esc(&fleet.region),
+        min_chunks = crate::fleet::MIN_STREAM_CHUNKS
     );
     let html = layout(
         &Meta { title: "Methodology — how photonllm measures LLM API speed", description: "How photonllm.ai measures time to first token, output speed, latency and errors for LLM APIs, and how to reproduce every number.", path: "/methodology/", base_url: &fleet.site.base_url },
