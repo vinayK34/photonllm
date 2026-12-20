@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use std::time::Duration;
 
 use anyhow::{bail, Context};
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use photon_core::Pricing;
 use photon_engine::{Length, LoadConfig, LoadMode, RunConfig, WorkloadConfig};
 use photon_providers::TargetConfig;
@@ -78,6 +78,12 @@ pub struct Entry {
     /// Prices in USD per 1M tokens (shown as cost; optional).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pricing: Option<Pricing>,
+    /// Announced future prices; the newest one whose date has arrived replaces `pricing`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pricing_changes: Vec<PriceChange>,
+    /// Where the price was taken from (shown on the site).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pricing_source: Option<String>,
     #[serde(flatten)]
     pub target: TargetConfig,
 }
@@ -110,6 +116,25 @@ pub struct SiteConfig {
 impl Default for SiteConfig {
     fn default() -> Self {
         SiteConfig { base_url: d_base(), cname: None, sponsor: None }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PriceChange {
+    /// First day (UTC) the new price applies.
+    pub from: NaiveDate,
+    pub pricing: Pricing,
+}
+
+impl Entry {
+    /// The price in effect on `day`.
+    pub fn pricing_on(&self, day: NaiveDate) -> Option<&Pricing> {
+        self.pricing_changes
+            .iter()
+            .filter(|c| c.from <= day)
+            .max_by_key(|c| c.from)
+            .map(|c| &c.pricing)
+            .or(self.pricing.as_ref())
     }
 }
 
@@ -181,7 +206,7 @@ impl Fleet {
                 ..Default::default()
             },
             slo: Default::default(),
-            pricing: e.pricing.clone(),
+            pricing: e.pricing_on(Utc::now().date_naive()).cloned(),
             timeout_s: self.profile.timeout_s,
             warmup_requests: self.profile.warmup_requests,
             stall_threshold_ms: 250.0,
@@ -304,6 +329,19 @@ pub async fn run_entry(fleet: &Fleet, e: &Entry) -> anyhow::Result<Outcome> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scheduled_price_change() {
+        let e: Entry = serde_yaml::from_str(
+            "{id: g, name: G, provider: P, protocol: gemini, url: 'http://x', model: m,
+              pricing: {input_per_mtok: 0.75, output_per_mtok: 3.75},
+              pricing_changes: [{from: 2027-01-01, pricing: {input_per_mtok: 1.5, output_per_mtok: 7.5}}]}",
+        )
+        .unwrap();
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        assert_eq!(e.pricing_on(d("2026-12-31")).unwrap().input_per_mtok, 0.75);
+        assert_eq!(e.pricing_on(d("2027-01-01")).unwrap().output_per_mtok, 7.5);
+    }
 
     #[test]
     fn slugs() {

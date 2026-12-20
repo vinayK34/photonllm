@@ -11,7 +11,9 @@
 #   4. set `enabled: true`
 #   5. check the provider's terms of service allow publishing benchmark results
 #
-# Prices are USD per 1M tokens and are shown as configured — keep them current.
+# Prices are USD per 1M tokens and are shown as configured. Keep them current; use
+# `pricing_changes` for announced future prices so the site switches on the right day.
+# Prices last checked: 2026-12-20.
 
 region: GitHub Actions runner (US)
 
@@ -61,6 +63,8 @@ entries:
     url: https://api.groq.com/openai/v1
     model: openai/gpt-oss-120b
     api_key_env: GROQ_API_KEY
+    pricing: { input_per_mtok: 0.33, output_per_mtok: 0.71 }
+    pricing_source: https://console.groq.com/docs/models
 
   - id: groq-gpt-oss-20b
     name: GPT-OSS 20B
@@ -69,6 +73,8 @@ entries:
     url: https://api.groq.com/openai/v1
     model: openai/gpt-oss-20b
     api_key_env: GROQ_API_KEY
+    pricing: { input_per_mtok: 0.17, output_per_mtok: 0.36 }
+    pricing_source: https://console.groq.com/docs/models
 
   # ---- Google Gemini (stable text models per aistudio.google.com/docs/models) --
   - id: google-gemini-3-5-flash-lite
@@ -78,6 +84,8 @@ entries:
     url: https://generativelanguage.googleapis.com/v1beta
     model: gemini-3.5-flash-lite
     api_key_env: GEMINI_API_KEY
+    pricing: { input_per_mtok: 0.30, output_per_mtok: 2.50, cached_input_per_mtok: 0.03 }
+    pricing_source: https://aistudio.google.com/docs/pricing
 
   - id: google-gemini-3-6-flash
     name: Gemini 3.6 Flash
@@ -86,6 +94,10 @@ entries:
     url: https://generativelanguage.googleapis.com/v1beta
     model: gemini-3.6-flash
     api_key_env: GEMINI_API_KEY
+    pricing: { input_per_mtok: 0.75, output_per_mtok: 3.75, cached_input_per_mtok: 0.075 }
+    pricing_changes:
+      - { from: 2027-01-01, pricing: { input_per_mtok: 1.50, output_per_mtok: 7.50, cached_input_per_mtok: 0.15 } }
+    pricing_source: https://aistudio.google.com/docs/pricing
 
   - id: google-gemini-3-8-flash
     name: Gemini 3.8 Flash
@@ -94,6 +106,10 @@ entries:
     url: https://generativelanguage.googleapis.com/v1beta
     model: gemini-3.8-flash
     api_key_env: GEMINI_API_KEY
+    pricing: { input_per_mtok: 0.75, output_per_mtok: 3.75, cached_input_per_mtok: 0.075 }
+    pricing_changes:
+      - { from: 2027-01-01, pricing: { input_per_mtok: 1.50, output_per_mtok: 7.50, cached_input_per_mtok: 0.15 } }
+    pricing_source: https://aistudio.google.com/docs/pricing
 
   # ---- Not configured yet (add a key + model id, then enable) -----------------
   - id: openrouter-example

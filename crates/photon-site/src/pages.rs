@@ -74,7 +74,7 @@ pub fn rows<'a>(fleet: &'a Fleet, hist: &'a BTreeMap<String, Vec<LbResult>>, now
                 e2e: m(|r| r.e2e_p50_ms),
                 tpot: m(|r| r.measured_tps().and(r.tpot_p50_ms)),
                 error_rate: if total > 0 { failed as f64 / total as f64 } else { 0.0 },
-                price: e.pricing.as_ref().map(|p| (3.0 * p.input_per_mtok + p.output_per_mtok) / 4.0),
+                price: e.pricing_on(now.date_naive()).map(|p| (3.0 * p.input_per_mtok + p.output_per_mtok) / 4.0),
                 last_ok,
                 stale: last_ok.is_none_or(|t| now - t > Duration::hours(STALE_AFTER_H)),
                 runs: ok.len(),
@@ -390,6 +390,35 @@ fn entry_page(fleet: &Fleet, rows: &[Row], r: &Row) -> Page {
         RECENT,
         usd(r.price)
     );
+    if let Some(p) = e.pricing_on(Utc::now().date_naive()) {
+        let src = e
+            .pricing_source
+            .as_deref()
+            .map(|u| format!(r#" · <a href="{}" rel="nofollow noopener">source</a>"#, esc(u)))
+            .unwrap_or_default();
+        let next = e
+            .pricing_changes
+            .iter()
+            .filter(|c| c.from > Utc::now().date_naive())
+            .min_by_key(|c| c.from)
+            .map(|c| {
+                format!(
+                    " · changes to ${} in / ${} out on {}",
+                    c.pricing.input_per_mtok,
+                    c.pricing.output_per_mtok,
+                    c.from.format("%b %d, %Y")
+                )
+            })
+            .unwrap_or_default();
+        let _ = write!(
+            b,
+            r#"<p class="muted small">List price ${} input / ${} output per 1M tokens{}{}. Blended price assumes 3 input tokens per output token.</p>"#,
+            p.input_per_mtok,
+            p.output_per_mtok,
+            esc(&next),
+            src
+        );
+    }
     let _ = write!(
         b,
         r#"<div class="grid2"><div class="card"><h3>Output speed, last 30 days</h3>{}</div><div class="card"><h3>Time to first token, last 30 days</h3>{}</div><div class="card"><h3>End-to-end latency, last 30 days</h3>{}</div><div class="card"><h3>Reproduce this benchmark</h3><p class="muted small">Save as <code>bench.yaml</code>, set the key variable, then run <code>photonllm run bench.yaml</code>. <a href="/download/">Get photonllm</a>.</p><pre class="code">{}</pre></div></div>"#,
