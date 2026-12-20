@@ -1,0 +1,19 @@
+[package]
+name = "photon-mock"
+description = "Deterministic fake LLM server (OpenAI / Anthropic / Gemini wire formats) for testing photonllm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+bytes.workspace = true
+tracing.workspace = true
+photon-providers.workspace = true

@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Vinay Kumar"]
+repository = "https://github.com/vinayK34/photonllm"
+
+[workspace.dependencies]
+photon-core = { path = "crates/photon-core" }
+photon-providers = { path = "crates/photon-providers" }
+photon-engine = { path = "crates/photon-engine" }
+photon-mock = { path = "crates/photon-mock" }
+photon-store = { path = "crates/photon-store" }
+photon-server = { path = "crates/photon-server" }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+tokio-stream = "0.1"
+futures = "0.3"
+bytes = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls", "http2"] }
+axum = { version = "0.8", features = ["ws"] }
+clap = { version = "4", features = ["derive", "env"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rand = "0.8"
+rand_distr = "0.4"
+tiktoken-rs = "0.6"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+rust-embed = "8"
+mime_guess = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

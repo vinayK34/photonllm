@@ -1,0 +1,54 @@
+# photonllm benchmark config. Run with: photonllm run bench.yaml --out report.json
+name: my-first-benchmark
+
+target:
+  # openai | anthropic | gemini | generic
+  protocol: openai
+  # Base URL or full endpoint. Works with OpenAI, vLLM, TGI, SGLang, Ollama,
+  # LM Studio, llama.cpp, Groq, Together, OpenRouter, Azure OpenAI, ...
+  url: http://127.0.0.1:8089/v1          # `photonllm mock` listens here
+  model: mock-model
+  api_key_env: OPENAI_API_KEY             # or api_key: "sk-..." (not recommended)
+  stream: true
+  # extra_body: { ignore_eos: true }      # merged into the request JSON
+  # max_tokens_param: max_completion_tokens   # for newer OpenAI reasoning models
+
+workload:
+  source: synthetic                       # synthetic | fixed | dataset
+  input_tokens: 512                       # or { dist: normal, mean: 512, stddev: 128 }
+  output_tokens: 128                      # or { dist: uniform, min: 64, max: 256 }
+  unique_prefix: true                     # defeat prefix caching
+  turns: 1                                # >1 = multi-turn conversations
+  # dataset_path: sharegpt.jsonl          # with source: dataset
+
+load:
+  # concurrency | rate | burst | sweep | ramp | trace
+  mode: sweep
+  sweep_on: concurrency                   # concurrency | rate
+  levels: [1, 4, 16]
+  requests: 32                            # per stage (and/or duration_s)
+  # rps: 5                                # mode: rate
+  # arrival: poisson                      # poisson | constant
+  # burst_size: 10                        # mode: burst
+  # burst_interval_s: 2
+  # ramp_from: 1                          # mode: ramp
+  # ramp_to: 64
+  # ramp_steps: 6
+  # trace_path: trace.jsonl               # mode: trace, lines: {"at_ms": 0, "input_tokens": 300, "output_tokens": 80}
+
+warmup_requests: 2
+timeout_s: 120
+stall_threshold_ms: 250
+
+slo:                                      # enables goodput
+  ttft_ms: 500
+  tpot_ms: 50
+
+pricing:                                  # USD per 1M tokens; enables cost metrics
+  input_per_mtok: 0.50
+  output_per_mtok: 1.50
+  cached_input_per_mtok: 0.05
+
+# assertion:                              # failed checks count as errors
+#   contains: "photon"
+#   min_output_tokens: 10

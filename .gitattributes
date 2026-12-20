@@ -1,0 +1,6 @@
+# Keep LF everywhere: sqlx checksums migration files byte-for-byte, and
+# rustfmt/prettier expect LF. Without this, Windows checkouts get CRLF.
+* text=auto eol=lf
+*.sql text eol=lf
+*.png binary
+*.ico binary

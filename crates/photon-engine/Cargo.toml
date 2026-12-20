@@ -1,0 +1,28 @@
+[package]
+name = "photon-engine"
+description = "Load generation, workloads and run orchestration for photonllm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+photon-core.workspace = true
+photon-providers.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+rand.workspace = true
+rand_distr.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Media"] }
+
+[dev-dependencies]
+photon-mock.workspace = true

@@ -1,0 +1,28 @@
+[package]
+name = "photonllm"
+description = "Latency, throughput and cost benchmarking for LLM APIs and agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "photonllm"
+path = "src/main.rs"
+
+[dependencies]
+photon-core.workspace = true
+photon-providers.workspace = true
+photon-engine.workspace = true
+photon-mock.workspace = true
+photon-server.workspace = true
+photon-store.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,17 @@
+photonllm
+Copyright 2026 Vinay Kumar
+https://github.com/vinayK34/photonllm
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+If you redistribute photonllm or a work derived from it, in source or binary
+form, the Apache License requires you to:
+  * include a copy of the license (LICENSE),
+  * keep this NOTICE file and all copyright, patent and attribution notices,
+  * state prominently in any file you modified that you changed it.
+"photonllm" is the name of the original project; derivative works must not
+imply they are the original or endorsed by its author.
+
+This product bundles third-party open-source components (Rust crates and npm
+packages) under their own licenses (MIT, Apache-2.0, BSD and similar); see
+Cargo.lock and web/package-lock.json for the full list.
