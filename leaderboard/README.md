@@ -16,13 +16,14 @@ Run `fleet run` a few times to get history for the charts. The mock reads latenc
 ## Go live
 
 1. **Add endpoints.** In `fleet.yaml`, set `model` to a current model id from the provider's docs and set `enabled: true`. Check that the provider's terms allow publishing benchmark results.
-2. **Add keys as repository secrets.** On GitHub, go to Settings → Secrets and variables → Actions → New repository secret. Use the same name as `api_key_env`, e.g. `GROQ_API_KEY`. A new provider also needs its variable added to the `env:` block in `.github/workflows/leaderboard.yml`.
+2. **Add keys as environment secrets.**
+   - On GitHub, go to Settings → Environments → **New environment** and name it `leaderboard`.
+   - Under **Deployment branches and tags**, choose *Selected branches and tags* and add `main`. Only workflows running from `main` can then read the keys.
+   - In that environment, click **Add environment secret** and use the same name as `api_key_env`, e.g. `GROQ_API_KEY`.
+   - A new provider also needs its variable added to the `env:` block in `.github/workflows/leaderboard.yml`.
 3. **Run it once.** Go to Actions → leaderboard → Run workflow. This creates the `leaderboard-data` and `site` branches.
-4. **Connect Cloudflare Pages.** In the Cloudflare dashboard, go to Workers & Pages → Create → Pages → Connect to Git, and pick `vinayK34/photonllm`.
-   - Production branch: `site`
-   - Build command: *(empty)*
-   - Build output directory: `/`
-5. **Add the domain.** In the Pages project, go to Custom domains and add `photonllm.ai` (and `www.photonllm.ai`). If the domain's DNS is on Cloudflare, the records are created for you; HTTPS is automatic.
+4. **Turn on GitHub Pages.** Go to Settings → Pages → *Deploy from a branch* → branch `site`, folder `/ (root)`. Set the custom domain to `photonllm.ai` and tick **Enforce HTTPS** once it is offered.
+5. **Point DNS at it.** Import [`deploy/photonllm.ai.zone`](../deploy/photonllm.ai.zone) into Cloudflare DNS with records left DNS-only (grey cloud). Then verify the domain under your GitHub profile → Settings → Pages. (Cloudflare Pages also works: connect it to the `site` branch with no build command.)
 6. **Tell search engines.** Submit `https://photonllm.ai/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Cost and schedule
