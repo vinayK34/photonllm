@@ -55,6 +55,48 @@ enum Cmd {
     Init,
     /// Print the copyright NOTICE and the full license text.
     License,
+    /// Leaderboard fleet: benchmark every endpoint in a fleet file.
+    #[command(subcommand)]
+    Fleet(FleetCmd),
+    /// Static leaderboard site (photonllm.ai).
+    #[command(subcommand)]
+    Site(SiteCmd),
+}
+
+#[derive(Subcommand)]
+enum FleetCmd {
+    /// Benchmark each enabled entry once (sequentially) and append results to history.
+    Run {
+        fleet: PathBuf,
+        /// Directory holding history/<id>.jsonl.
+        #[arg(long, default_value = "leaderboard/data")]
+        data: PathBuf,
+        /// Only run entries whose id contains this text.
+        #[arg(long)]
+        only: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum SiteCmd {
+    /// Render the static site from the fleet file and history.
+    Build {
+        fleet: PathBuf,
+        #[arg(long, default_value = "leaderboard/data")]
+        data: PathBuf,
+        #[arg(long, default_value = "site")]
+        out: PathBuf,
+        /// Override the canonical base URL (e.g. http://127.0.0.1:8080 for previews).
+        #[arg(long)]
+        base_url: Option<String>,
+    },
+    /// Serve a built site locally for preview.
+    Serve {
+        #[arg(long, default_value = "site")]
+        dir: PathBuf,
+        #[arg(long, default_value = "127.0.0.1:8080")]
+        addr: SocketAddr,
+    },
 }
 
 fn default_db() -> PathBuf {
@@ -162,6 +204,55 @@ async fn main() -> anyhow::Result<()> {
             eprintln!("photonllm {} — UI on http://{addr}  (db: {})", env!("CARGO_PKG_VERSION"), db.display());
             eprintln!("{} · {}", photon_server::about::COPYRIGHT, photon_server::about::LICENSE_ID);
             photon_server::serve(store, addr, &allow_hosts).await
+        }
+        Cmd::Fleet(FleetCmd::Run { fleet, data, only }) => {
+            let fleet = photon_site::fleet::Fleet::load(&fleet)?;
+            let _timer = photon_engine::platform::TimerResolution::high();
+            let (mut measured, mut skipped, mut failed) = (0, 0, 0);
+            for e in fleet.entries.iter().filter(|e| only.as_deref().is_none_or(|o| e.id.contains(o))) {
+                match photon_site::fleet::run_entry(&fleet, e).await {
+                    Ok(photon_site::fleet::Outcome::Measured(r)) => {
+                        photon_site::data::append(&data, &r)?;
+                        measured += 1;
+                        eprintln!(
+                            "  {:<36} ttft {:>8}  speed {:>10}  errors {}/{}",
+                            e.id,
+                            r.ttft_p50_ms.map(|v| format!("{v:.0} ms")).unwrap_or("-".into()),
+                            r.output_tps_p50.map(|v| format!("{v:.0} tok/s")).unwrap_or("-".into()),
+                            r.failures,
+                            r.requests
+                        );
+                    }
+                    Ok(photon_site::fleet::Outcome::Skipped(why)) => {
+                        skipped += 1;
+                        eprintln!("  {:<36} skipped: {why}", e.id);
+                    }
+                    Err(err) => {
+                        failed += 1;
+                        eprintln!("  {:<36} failed: {err:#}", e.id);
+                    }
+                }
+            }
+            eprintln!("fleet: {measured} measured, {skipped} skipped, {failed} failed → {}", data.display());
+            Ok(())
+        }
+        Cmd::Site(SiteCmd::Build { fleet, data, out, base_url }) => {
+            let mut fleet = photon_site::fleet::Fleet::load(&fleet)?;
+            if let Some(b) = base_url {
+                fleet.site.base_url = b;
+            }
+            let n = photon_site::write_site(&fleet, &data, &out)?;
+            eprintln!("site: {n} pages written to {}", out.display());
+            Ok(())
+        }
+        Cmd::Site(SiteCmd::Serve { dir, addr }) => {
+            let svc = tower_http::services::ServeDir::new(&dir)
+                .append_index_html_on_directories(true)
+                .not_found_service(tower_http::services::ServeFile::new(dir.join("404.html")));
+            let app = axum::Router::new().fallback_service(svc);
+            eprintln!("previewing {} on http://{addr}", dir.display());
+            axum::serve(tokio::net::TcpListener::bind(addr).await?, app).await?;
+            Ok(())
         }
         Cmd::License => {
             println!("{}\n\n{}", photon_server::about::NOTICE, photon_server::about::LICENSE);

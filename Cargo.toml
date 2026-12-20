@@ -16,6 +16,7 @@ photon-engine = { path = "crates/photon-engine" }
 photon-mock = { path = "crates/photon-mock" }
 photon-store = { path = "crates/photon-store" }
 photon-server = { path = "crates/photon-server" }
+photon-site = { path = "crates/photon-site" }
 
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
@@ -38,6 +39,7 @@ chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4"] }
 rust-embed = "8"
 mime_guess = "2"
+tower-http = { version = "0.6", features = ["fs"] }
 
 [profile.release]
 lto = "thin"

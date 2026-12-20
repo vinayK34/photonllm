@@ -23,19 +23,19 @@ const LIGHT: ChartTokens = {
   surface: "#ffffff",
   textPrimary: "#191919",
   textSecondary: "#666666",
-  grid: "#e7e7e7",
-  axis: "#c2c2c2",
+  grid: "#ececec",
+  axis: "#cfcfcf",
   series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
   status: { good: "#0aac23", warning: "#fbb315", serious: "#f18a59", critical: "#dc3c3d" },
 };
 
 const DARK: ChartTokens = {
   mode: "dark",
-  surface: "#191919",
-  textPrimary: "#efefef",
-  textSecondary: "#9c9c9c",
-  grid: "#303030",
-  axis: "#474747",
+  surface: "#141414",
+  textPrimary: "#f2f2f2",
+  textSecondary: "#9a9a9a",
+  grid: "#262626",
+  axis: "#3a3a3a",
   series: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
   status: { good: "#0aac23", warning: "#fbb315", serious: "#f18a59", critical: "#dc3c3d" },
 };
@@ -53,7 +53,9 @@ export function setMode(m: Mode) {
 }
 
 export function initTheme() {
-  const saved = localStorage.getItem("photonllm-theme");
+  // ?theme=light|dark wins (handy for shared links and screenshots), then the saved choice.
+  const fromUrl = new URLSearchParams(location.search).get("theme");
+  const saved = fromUrl ?? localStorage.getItem("photonllm-theme");
   if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
 }
 

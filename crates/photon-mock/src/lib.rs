@@ -106,6 +106,24 @@ struct Plan {
     prompt_tokens: u64,
     output_tokens: u32,
     stream: bool,
+    /// Per-request latency override taken from the model name (see [`model_latency`]).
+    ttft_ms: Option<f64>,
+    itl_ms: Option<f64>,
+}
+
+/// Lets one mock imitate many "providers": a model named e.g. `fast-ttft120-itl8`
+/// answers with TTFT 120 ms and 8 ms between tokens. Unknown segments are ignored.
+pub fn model_latency(model: &str) -> (Option<f64>, Option<f64>) {
+    let mut ttft = None;
+    let mut itl = None;
+    for part in model.split(['-', '_', '/', ':']) {
+        if let Some(v) = part.strip_prefix("ttft").and_then(|n| n.parse::<f64>().ok()) {
+            ttft = Some(v);
+        } else if let Some(v) = part.strip_prefix("itl").and_then(|n| n.parse::<f64>().ok()) {
+            itl = Some(v);
+        }
+    }
+    (ttft, itl)
 }
 
 /// Prompt size in o200k tokens over all string content (matches photonllm's own counting).
@@ -136,7 +154,10 @@ fn injected_error(cfg: &MockConfig) -> Option<Response> {
 }
 
 async fn openai(State(st): State<Arc<AppState>>, Json(body): Json<Value>) -> Response {
+    let (ttft_ms, itl_ms) = model_latency(body["model"].as_str().unwrap_or(""));
     let plan = Plan {
+        ttft_ms,
+        itl_ms,
         prompt_tokens: approx_tokens(&body["messages"]),
         output_tokens: body["max_tokens"]
             .as_u64()
@@ -149,7 +170,10 @@ async fn openai(State(st): State<Arc<AppState>>, Json(body): Json<Value>) -> Res
 }
 
 async fn anthropic(State(st): State<Arc<AppState>>, Json(body): Json<Value>) -> Response {
+    let (ttft_ms, itl_ms) = model_latency(body["model"].as_str().unwrap_or(""));
     let plan = Plan {
+        ttft_ms,
+        itl_ms,
         prompt_tokens: approx_tokens(&json!([body["system"], body["messages"]])),
         output_tokens: body["max_tokens"].as_u64().map(|x| x as u32).unwrap_or(st.cfg.default_output_tokens),
         stream: body["stream"].as_bool().unwrap_or(false),
@@ -162,7 +186,10 @@ async fn gemini(
     Path(model_action): Path<String>,
     Json(body): Json<Value>,
 ) -> Response {
+    let (ttft_ms, itl_ms) = model_latency(model_action.split(':').next().unwrap_or(""));
     let plan = Plan {
+        ttft_ms,
+        itl_ms,
         prompt_tokens: approx_tokens(&body["contents"]),
         output_tokens: body
             .pointer("/generationConfig/maxOutputTokens")
@@ -255,7 +282,13 @@ async fn respond(st: Arc<AppState>, wire: Wire, plan: Plan) -> Response {
         Some(g) => Some(g.clone().acquire_owned().await.expect("semaphore closed")),
         None => None,
     };
-    let cfg = st.cfg.clone();
+    let mut cfg = st.cfg.clone();
+    if let Some(t) = plan.ttft_ms {
+        cfg.ttft_ms = t;
+    }
+    if let Some(i) = plan.itl_ms {
+        cfg.itl_ms = i;
+    }
     let start = Instant::now();
     let first = start
         + Duration::from_secs_f64(
@@ -305,4 +338,16 @@ async fn respond(st: Arc<AppState>, wire: Wire, plan: Plan) -> Response {
         .header(header::CACHE_CONTROL, "no-cache")
         .body(Body::from_stream(ReceiverStream::new(rx)))
         .expect("valid response")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::model_latency;
+
+    #[test]
+    fn latency_from_model_name() {
+        assert_eq!(model_latency("fast-ttft120-itl8"), (Some(120.0), Some(8.0)));
+        assert_eq!(model_latency("plain-model"), (None, None));
+        assert_eq!(model_latency("org/llama_ttft300"), (Some(300.0), None));
+    }
 }

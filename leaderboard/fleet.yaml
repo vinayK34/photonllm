@@ -1,0 +1,69 @@
+# photonllm.ai leaderboard fleet.
+#
+# Every enabled entry is benchmarked with the same profile on each scheduled run
+# (.github/workflows/leaderboard.yml). Keys come from environment variables, which in
+# GitHub Actions are repository secrets with the same name. Never put a key in this file.
+#
+# To add an endpoint:
+#   1. copy an entry, pick a stable `id` (it becomes the URL /m/<id>/ — never rename it)
+#   2. set `model` to the exact model id from the provider's docs
+#   3. add the key as a repository secret named like `api_key_env`
+#   4. set `enabled: true`
+#   5. check the provider's terms of service allow publishing benchmark results
+#
+# Prices are USD per 1M tokens and are shown as configured — keep them current.
+
+region: GitHub Actions runner (US)
+
+site:
+  base_url: https://photonllm.ai
+  cname: photonllm.ai
+  # sponsor:                       # optional, always labeled "Sponsored", never affects ranking
+  #   name: Example Co
+  #   url: https://example.com
+  #   text: Fast inference for open models
+
+profile:
+  input_tokens: 256
+  output_tokens: 128
+  requests: 4          # sequential requests per entry per run
+  warmup_requests: 1
+  timeout_s: 60
+
+entries:
+  - id: groq-example
+    name: "<model display name>"
+    provider: Groq
+    protocol: openai
+    url: https://api.groq.com/openai/v1
+    model: "<groq model id>"
+    api_key_env: GROQ_API_KEY
+    enabled: false
+    # pricing: { input_per_mtok: 0.0, output_per_mtok: 0.0 }
+
+  - id: gemini-example
+    name: "<model display name>"
+    provider: Google
+    protocol: gemini
+    url: https://generativelanguage.googleapis.com/v1beta
+    model: "<gemini model id>"
+    api_key_env: GEMINI_API_KEY
+    enabled: false
+
+  - id: openrouter-example
+    name: "<model display name>"
+    provider: OpenRouter
+    protocol: openai
+    url: https://openrouter.ai/api/v1
+    model: "<openrouter model id>"
+    api_key_env: OPENROUTER_API_KEY
+    enabled: false
+
+  - id: together-example
+    name: "<model display name>"
+    provider: Together AI
+    protocol: openai
+    url: https://api.together.xyz/v1
+    model: "<together model id>"
+    api_key_env: TOGETHER_API_KEY
+    enabled: false

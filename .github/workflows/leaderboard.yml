@@ -1,0 +1,73 @@
+name: leaderboard
+
+# Benchmarks every enabled endpoint in leaderboard/fleet.yaml, keeps the history on the
+# `leaderboard-data` branch, and publishes the static site to the `site` branch, which
+# Cloudflare Pages (or any static host) serves at photonllm.ai.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours, off the top of the hour
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: leaderboard
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out history branch
+        run: |
+          if git ls-remote --exit-code --heads origin leaderboard-data >/dev/null; then
+            git fetch --depth 1 origin leaderboard-data
+            git worktree add lbdata FETCH_HEAD
+            git -C lbdata switch -c leaderboard-data
+          else
+            git worktree add --orphan -b leaderboard-data lbdata
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build photonllm
+        run: cargo build --release -p photonllm
+
+      - name: Benchmark fleet
+        # Each key is a repository secret with the same name as `api_key_env` in fleet.yaml.
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+        run: ./target/release/photonllm fleet run leaderboard/fleet.yaml --data lbdata
+
+      - name: Save history
+        working-directory: lbdata
+        run: |
+          git config user.name "photonllm-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no new results"; exit 0; fi
+          git commit -q -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin HEAD:leaderboard-data
+
+      - name: Build site
+        run: ./target/release/photonllm site build leaderboard/fleet.yaml --data lbdata --out site
+
+      - name: Publish site branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          git init -q -b site
+          git config user.name "photonllm-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "site: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site

@@ -42,6 +42,10 @@ function Header({ run }: { run: RunRecord }) {
   const t = run.config.target;
   const r = run.report;
   return (
+    <>
+    <nav className="crumbs" aria-label="Breadcrumb">
+      <Link to="/">Runs</Link> <span aria-hidden>›</span> <span>{run.name || run.id.slice(0, 8)}</span>
+    </nav>
     <div className="page-head">
       <div>
         <div className="row">
@@ -77,6 +81,7 @@ function Header({ run }: { run: RunRecord }) {
         )}
       </div>
     </div>
+    </>
   );
 }
 

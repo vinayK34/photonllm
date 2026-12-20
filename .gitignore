@@ -6,3 +6,5 @@
 *.db-wal
 /reports
 .env
+/site
+/leaderboard/demo-data

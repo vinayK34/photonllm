@@ -1,0 +1,23 @@
+# Local preview fleet: fictional providers served by `photonllm mock`.
+# The mock reads latency from the model name (ttft<ms>, itl<ms>).
+#   photonllm mock --addr 127.0.0.1:8089
+#   photonllm fleet run leaderboard/fleet.mock.yaml --data leaderboard/demo-data
+#   photonllm site build leaderboard/fleet.mock.yaml --data leaderboard/demo-data --out site --base-url http://127.0.0.1:8080
+#   photonllm site serve --dir site
+
+region: Local machine (mock data)
+site:
+  base_url: http://127.0.0.1:8080
+profile:
+  input_tokens: 128
+  output_tokens: 48
+  requests: 3
+  warmup_requests: 0
+  timeout_s: 20
+
+entries:
+  - { id: swift-lumen-7b, name: Lumen 7B, provider: Swift Cloud, protocol: openai, url: "http://127.0.0.1:8089/v1", model: lumen-ttft90-itl6, pricing: { input_per_mtok: 0.10, output_per_mtok: 0.20 } }
+  - { id: nimbus-lumen-7b, name: Lumen 7B, provider: Nimbus AI, protocol: openai, url: "http://127.0.0.1:8089/v1", model: lumen-ttft240-itl14, pricing: { input_per_mtok: 0.08, output_per_mtok: 0.16 } }
+  - { id: swift-orion-70b, name: Orion 70B, provider: Swift Cloud, protocol: openai, url: "http://127.0.0.1:8089/v1", model: orion-ttft180-itl12, pricing: { input_per_mtok: 0.60, output_per_mtok: 0.80 } }
+  - { id: helix-orion-70b, name: Orion 70B, provider: Helix Labs, protocol: anthropic, url: "http://127.0.0.1:8089", model: orion-ttft420-itl22, pricing: { input_per_mtok: 0.55, output_per_mtok: 0.75 } }
+  - { id: helix-atlas-405b, name: Atlas 405B, provider: Helix Labs, protocol: gemini, url: "http://127.0.0.1:8089/v1beta", model: atlas-ttft650-itl35, pricing: { input_per_mtok: 2.50, output_per_mtok: 10.0 } }

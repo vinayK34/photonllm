@@ -1,0 +1,32 @@
+; photonllm.ai: DNS for hosting the leaderboard on GitHub Pages.
+; Import in Cloudflare: DNS → Records → Import and Export → Import DNS records.
+; Leave "Proxy imported DNS records" UNCHECKED, so the records stay DNS-only (grey cloud)
+; and GitHub can issue the HTTPS certificate.
+
+$ORIGIN photonllm.ai.
+$TTL 3600
+
+; ---- Website: GitHub Pages (apex) ------------------------------------------
+@       IN  A       185.199.108.153
+@       IN  A       185.199.109.153
+@       IN  A       185.199.110.153
+@       IN  A       185.199.111.153
+
+@       IN  AAAA    2606:50c0:8000::153
+@       IN  AAAA    2606:50c0:8001::153
+@       IN  AAAA    2606:50c0:8002::153
+@       IN  AAAA    2606:50c0:8003::153
+
+; ---- www → same site --------------------------------------------------------
+www     IN  CNAME   vinayk34.github.io.
+
+; ---- Email: this domain sends no mail, so reject anyone spoofing it ---------
+; Remove these three records if you later set up email on photonllm.ai.
+@               IN  TXT  "v=spf1 -all"
+_dmarc          IN  TXT  "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
+*._domainkey    IN  TXT  "v=DKIM1; p="
+
+; ---- GitHub domain verification ---------------------------------------------
+; GitHub → your profile Settings → Pages → "Add a verified domain" shows a TXT record
+; like the one below. Add it in Cloudflare by hand with GitHub's exact name and value.
+; _github-pages-challenge-vinayk34   IN  TXT  "<code shown by GitHub>"
