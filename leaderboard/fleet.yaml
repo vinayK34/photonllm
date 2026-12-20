@@ -31,25 +31,65 @@ profile:
   timeout_s: 60
 
 entries:
-  - id: groq-example
-    name: "<model display name>"
+  # ---- Groq (production models per console.groq.com/docs/models) -------------
+  - id: groq-llama-3-1-8b-instant
+    name: Llama 3.1 8B
     provider: Groq
     protocol: openai
     url: https://api.groq.com/openai/v1
-    model: "<groq model id>"
+    model: llama-3.1-8b-instant
     api_key_env: GROQ_API_KEY
-    enabled: false
-    # pricing: { input_per_mtok: 0.0, output_per_mtok: 0.0 }
 
-  - id: gemini-example
-    name: "<model display name>"
+  - id: groq-llama-3-3-70b-versatile
+    name: Llama 3.3 70B
+    provider: Groq
+    protocol: openai
+    url: https://api.groq.com/openai/v1
+    model: llama-3.3-70b-versatile
+    api_key_env: GROQ_API_KEY
+
+  - id: groq-gpt-oss-120b
+    name: GPT-OSS 120B
+    provider: Groq
+    protocol: openai
+    url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-120b
+    api_key_env: GROQ_API_KEY
+
+  - id: groq-gpt-oss-20b
+    name: GPT-OSS 20B
+    provider: Groq
+    protocol: openai
+    url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-20b
+    api_key_env: GROQ_API_KEY
+
+  # ---- Google Gemini (stable text models per aistudio.google.com/docs/models) --
+  - id: google-gemini-3-5-flash-lite
+    name: Gemini 3.5 Flash-Lite
     provider: Google
     protocol: gemini
     url: https://generativelanguage.googleapis.com/v1beta
-    model: "<gemini model id>"
+    model: gemini-3.5-flash-lite
     api_key_env: GEMINI_API_KEY
-    enabled: false
 
+  - id: google-gemini-3-6-flash
+    name: Gemini 3.6 Flash
+    provider: Google
+    protocol: gemini
+    url: https://generativelanguage.googleapis.com/v1beta
+    model: gemini-3.6-flash
+    api_key_env: GEMINI_API_KEY
+
+  - id: google-gemini-3-8-flash
+    name: Gemini 3.8 Flash
+    provider: Google
+    protocol: gemini
+    url: https://generativelanguage.googleapis.com/v1beta
+    model: gemini-3.8-flash
+    api_key_env: GEMINI_API_KEY
+
+  # ---- Not configured yet (add a key + model id, then enable) -----------------
   - id: openrouter-example
     name: "<model display name>"
     provider: OpenRouter

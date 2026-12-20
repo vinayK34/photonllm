@@ -17,7 +17,7 @@ Run `fleet run` a few times to get history for the charts. The mock reads latenc
 
 1. **Add endpoints.** In `fleet.yaml`, set `model` to a current model id from the provider's docs and set `enabled: true`. Check that the provider's terms allow publishing benchmark results.
 2. **Add keys as environment secrets.**
-   - On GitHub, go to Settings → Environments → **New environment** and name it `leaderboard`.
+   - On GitHub, go to Settings → Environments → **New environment** and name it `PHOTONLLM` (the name used in `.github/workflows/leaderboard.yml`).
    - Under **Deployment branches and tags**, choose *Selected branches and tags* and add `main`. Only workflows running from `main` can then read the keys.
    - In that environment, click **Add environment secret** and use the same name as `api_key_env`, e.g. `GROQ_API_KEY`.
    - A new provider also needs its variable added to the `env:` block in `.github/workflows/leaderboard.yml`.
