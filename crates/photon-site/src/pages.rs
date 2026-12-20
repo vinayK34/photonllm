@@ -283,9 +283,8 @@ fn leaderboard_page(fleet: &Fleet, rows: &[Row], sort: Sort, updated: Option<Dat
     let mut b = String::new();
     let _ = write!(
         b,
-        r#"<section class="hero"><div class="eyebrow"><span aria-hidden="true">●</span> Updated {} · measured from {}</div><h1>{}</h1><p class="sub">{}</p><div class="row"><a class="btn primary" href="/download/">▶ Benchmark your own API</a><a class="btn" href="/methodology/">How we measure</a></div></section>"#,
+        r#"<section class="hero"><div class="eyebrow"><span aria-hidden="true">●</span> Updated {}</div><h1>{}</h1><p class="sub">{}</p><div class="row"><a class="btn primary" href="/download/">▶ Benchmark your own API</a><a class="btn" href="/methodology/">How we measure</a></div></section>"#,
         when(updated),
-        esc(&fleet.region),
         esc(h1),
         esc(sub)
     );

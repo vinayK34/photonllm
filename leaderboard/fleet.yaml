@@ -15,7 +15,7 @@
 # `pricing_changes` for announced future prices so the site switches on the right day.
 # Prices last checked: 2026-12-20.
 
-region: GitHub Actions runner (US)
+region: United States (cloud server)
 
 site:
   base_url: https://photonllm.ai
