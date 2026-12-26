@@ -1,0 +1,83 @@
+{
+  "entries": [
+    {
+      "e2e_ms": 412.393395,
+      "error_rate": 0.0,
+      "id": "groq-gpt-oss-120b",
+      "last_success": "2026-12-26T13:26:37.017552313Z",
+      "model": "GPT-OSS 120B",
+      "model_id": "openai/gpt-oss-120b",
+      "output_tps": 664.1105733918364,
+      "price_per_mtok_blended": 0.425,
+      "provider": "Groq",
+      "stale": false,
+      "tpot_ms": 1.5069583582677164,
+      "ttft_ms": 225.38578775
+    },
+    {
+      "e2e_ms": 283.159583,
+      "error_rate": 0.0,
+      "id": "groq-gpt-oss-20b",
+      "last_success": "2026-12-26T13:26:38.744428490Z",
+      "model": "GPT-OSS 20B",
+      "model_id": "openai/gpt-oss-20b",
+      "output_tps": 970.3505621347972,
+      "price_per_mtok_blended": 0.2175,
+      "provider": "Groq",
+      "stale": false,
+      "tpot_ms": 1.030657122047244,
+      "ttft_ms": 150.092621
+    },
+    {
+      "e2e_ms": 1345.45883175,
+      "error_rate": 0.0,
+      "id": "google-gemini-3-5-flash-lite",
+      "last_success": "2026-12-26T13:26:57.026978937Z",
+      "model": "Gemini 3.5 Flash-Lite",
+      "model_id": "gemini-3.5-flash-lite",
+      "output_tps": null,
+      "price_per_mtok_blended": 0.85,
+      "provider": "Google",
+      "stale": false,
+      "tpot_ms": null,
+      "ttft_ms": 913.151573
+    },
+    {
+      "e2e_ms": 17005.485292999998,
+      "error_rate": 0.375,
+      "id": "google-gemini-3-6-flash",
+      "last_success": "2026-12-26T13:27:50.614228169Z",
+      "model": "Gemini 3.6 Flash",
+      "model_id": "gemini-3.6-flash",
+      "output_tps": null,
+      "price_per_mtok_blended": 1.5,
+      "provider": "Google",
+      "stale": false,
+      "tpot_ms": null,
+      "ttft_ms": 16975.088815
+    },
+    {
+      "e2e_ms": 47913.411698749995,
+      "error_rate": 0.90625,
+      "id": "google-gemini-3-8-flash",
+      "last_success": "2026-12-26T13:31:19.118787343Z",
+      "model": "Gemini 3.8 Flash",
+      "model_id": "gemini-3.8-flash",
+      "output_tps": null,
+      "price_per_mtok_blended": 1.5,
+      "provider": "Google",
+      "stale": false,
+      "tpot_ms": null,
+      "ttft_ms": 47896.81155825
+    }
+  ],
+  "profile": {
+    "input_tokens": 256,
+    "output_tokens": 128,
+    "requests": 4,
+    "timeout_s": 60.0,
+    "warmup_requests": 1
+  },
+  "region": "United States (cloud server)",
+  "updated": "2026-12-26T13:31:19.118787343Z"
+}

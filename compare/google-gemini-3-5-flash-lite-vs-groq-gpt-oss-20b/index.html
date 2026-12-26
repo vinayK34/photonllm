@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini 3.5 Flash-Lite (Google) vs GPT-OSS 20B (Groq) — LLM API speed comparison</title>
+<meta name="description" content="Gemini 3.5 Flash-Lite on Google vs GPT-OSS 20B on Groq: output speed, time to first token, latency, errors and price, measured with the same benchmark.">
+<link rel="canonical" href="https://photonllm.ai/compare/google-gemini-3-5-flash-lite-vs-groq-gpt-oss-20b/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gemini 3.5 Flash-Lite (Google) vs GPT-OSS 20B (Groq) — LLM API speed comparison">
+<meta property="og:description" content="Gemini 3.5 Flash-Lite on Google vs GPT-OSS 20B on Groq: output speed, time to first token, latency, errors and price, measured with the same benchmark.">
+<meta property="og:url" content="https://photonllm.ai/compare/google-gemini-3-5-flash-lite-vs-groq-gpt-oss-20b/">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Vinay Kumar">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7' fill='%23338ced'/><circle cx='16' cy='16' r='13' fill='none' stroke='%23338ced' stroke-width='2' opacity='.5'/></svg>">
+<link rel="stylesheet" href="/assets/site.css">
+<script>try{var t=localStorage.getItem('photonllm-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="/"><span class="brand-dot"></span> photonllm</a>
+<nav class="topnav" aria-label="Main"><a href="/">Leaderboard</a><a href="/models/">Models</a><a href="/providers/">Providers</a><a href="/methodology/">Methodology</a><a href="/download/">Download</a></nav>
+<div class="topbar-actions">
+<a class="icon-btn" href="https://github.com/vinayK34/photonllm" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+<button class="icon-btn" id="theme" aria-label="Toggle light or dark mode" title="Toggle theme">◐</button>
+<a class="btn primary" href="/download/">Benchmark your API</a>
+</div></div></header>
+<main class="container">
+<nav class="crumbs"><a href="/">Leaderboard</a> › <span>Compare</span></nav><section class="page-head"><div><h1>Gemini 3.5 Flash-Lite vs GPT-OSS 20B</h1><p class="sub">Google vs Groq · ★ marks the better value. Same benchmark, same location, medians of the latest runs.</p></div></section><div class="card verdict"><ul><li>GPT-OSS 20B on Groq is 6.1× lower on time to first token</li><li>GPT-OSS 20B on Groq is 4.8× lower on end-to-end latency</li></ul></div><div class="card"><div class="table-wrap"><table class="data"><thead><tr><th class="left">Metric</th><th><a href="/m/google-gemini-3-5-flash-lite/">Gemini 3.5 Flash-Lite</a><div class="muted">Google</div></th><th><a href="/m/groq-gpt-oss-20b/">GPT-OSS 20B</a><div class="muted">Groq</div></th></tr></thead><tbody><tr><td class="left">Output speed</td><td>–</td><td>970 tok/s</td></tr><tr><td class="left">Time to first token</td><td>913 ms</td><td class="best">150 ms</td></tr><tr><td class="left">End-to-end latency</td><td>1.35 s</td><td class="best">283 ms</td></tr><tr><td class="left">Time per output token</td><td>–</td><td>1.0 ms</td></tr><tr><td class="left">Price per 1M tokens</td><td>$0.85</td><td class="best">$0.22</td></tr><tr><td class="left">Error rate (recent)</td><td>0.0%</td><td>0.0%</td></tr></tbody></table></div></div>
+</main>
+<footer class="site-foot"><div class="site-foot-inner">
+<span><b>photonllm</b> · open-source LLM API speed benchmarks · measurements are reproducible with the free CLI</span>
+<span class="foot-links"><a href="/methodology/">Methodology</a><a href="/data/latest.json">Open data</a><a href="https://github.com/vinayK34/photonllm">Source</a><span>© 2026 Vinay Kumar · Apache-2.0</span></span>
+</div></footer>
+<script>
+document.getElementById('theme').onclick=function(){var d=document.documentElement,n=(d.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('photonllm-theme',n)}catch(e){}};
+document.querySelectorAll('table.sortable').forEach(function(t){t.querySelectorAll('th[data-k]').forEach(function(th,i){th.tabIndex=0;th.onclick=th.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter')return;var idx=Array.prototype.indexOf.call(th.parentNode.children,th),b=t.tBodies[0],rows=Array.from(b.rows),asc=th.dataset.dir!=='asc';rows.sort(function(x,y){var a=parseFloat(x.cells[idx].dataset.v),c=parseFloat(y.cells[idx].dataset.v);if(isNaN(a))return 1;if(isNaN(c))return -1;return asc?a-c:c-a});th.parentNode.querySelectorAll('th').forEach(function(h){h.removeAttribute('data-dir');h.removeAttribute('aria-sort')});th.dataset.dir=asc?'asc':'desc';th.setAttribute('aria-sort',asc?'ascending':'descending');rows.forEach(function(r,j){b.appendChild(r);var rk=r.querySelector('.rank');if(rk)rk.textContent=j+1})}})});
+</script>
+</body>
+</html>
