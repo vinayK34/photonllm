@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology — how photonllm measures LLM API speed</title>
+<meta name="description" content="How photonllm.ai measures time to first token, output speed, latency and errors for LLM APIs, and how to reproduce every number.">
+<link rel="canonical" href="https://photonllm.ai/methodology/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Methodology — how photonllm measures LLM API speed">
+<meta property="og:description" content="How photonllm.ai measures time to first token, output speed, latency and errors for LLM APIs, and how to reproduce every number.">
+<meta property="og:url" content="https://photonllm.ai/methodology/">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Vinay Kumar">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7' fill='%23338ced'/><circle cx='16' cy='16' r='13' fill='none' stroke='%23338ced' stroke-width='2' opacity='.5'/></svg>">
+<link rel="stylesheet" href="/assets/site.css">
+<script>try{var t=localStorage.getItem('photonllm-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="/"><span class="brand-dot"></span> photonllm</a>
+<nav class="topnav" aria-label="Main"><a href="/">Leaderboard</a><a href="/models/">Models</a><a href="/providers/">Providers</a><a href="/methodology/" class="active">Methodology</a><a href="/download/">Download</a></nav>
+<div class="topbar-actions">
+<a class="icon-btn" href="https://github.com/vinayK34/photonllm" aria-label="Source on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+<button class="icon-btn" id="theme" aria-label="Toggle light or dark mode" title="Toggle theme">◐</button>
+<a class="btn primary" href="/download/">Benchmark your API</a>
+</div></div></header>
+<main class="container">
+<section class="page-head"><div><h1>Methodology</h1><p class="sub">How every number on photonllm.ai is measured — so you can check it, reproduce it, or challenge it.</p></div></section>
+<div class="grid3">
+<div class="feature"><h3><span class="num">01</span> Same benchmark everywhere</h3><p>Each endpoint gets the same synthetic prompt of exactly 256 input tokens (o200k tokenizer) and is asked for up to 128 output tokens, streamed. A unique prefix per request defeats prompt caching.</p></div>
+<div class="feature"><h3><span class="num">02</span> One at a time</h3><p>4 sequential requests per run after 1 warm-up request(s), concurrency 1, so results describe the latency a single user experiences. Endpoints are measured one after another, never in parallel.</p></div>
+<div class="feature"><h3><span class="num">03</span> Robust ranking</h3><p>Rankings use the median of the latest 8 successful runs, so a single slow run cannot move an entry. Entries without a success in 36 hours are marked stale and ranked last.</p></div>
+</div>
+<div class="card prose">
+<h2>Metrics</h2>
+<dl class="kv">
+<dt>Time to first token (TTFT)</dt><dd>Request sent → first generated token received (reasoning or answer). Includes network, queueing and prompt processing.</dd>
+<dt>Output speed</dt><dd>Per request: (output tokens − 1) ÷ (end-to-end − TTFT), in tokens per second. The median across requests is shown. It is only reported when the answer actually streams in at least 8 pieces; endpoints that buffer the answer (for example after silent thinking) are marked <em>buffered</em> instead of showing an impossible number.</dd>
+<dt>End-to-end latency</dt><dd>Request sent → last byte of the response.</dd>
+<dt>Time per output token</dt><dd>(End-to-end − TTFT) ÷ (output tokens − 1).</dd>
+<dt>Error rate</dt><dd>Failed requests (HTTP errors, timeouts after 60s, broken streams, empty answers) over all requests in the latest runs.</dd>
+<dt>Price</dt><dd>List prices per 1M tokens as configured, blended 3:1 input:output. Check the provider for current pricing.</dd>
+</dl>
+<h2>Where we measure from</h2>
+<p>United States (cloud server). Latency includes the network path from there to each provider, so your numbers will differ by location — run <a href="/download/">the free CLI</a> from your own network to see yours.</p>
+<h2>Token counts</h2>
+<p>Token counts come from the provider's reported usage when available; otherwise they are counted with the o200k tokenizer and flagged.</p>
+<h2 id="sponsors">Sponsorship policy</h2>
+<p>Sponsored placements are always labeled "Sponsored", appear outside the ranking tables, and never change measurements, ranking order or which endpoints are included.</p>
+<h2>Open source &amp; open data</h2>
+<p>The benchmark engine is <a href="https://github.com/vinayK34/photonllm">open source</a> (Apache-2.0), and the latest results are published as <a href="/data/latest.json">JSON</a>. Found a problem with a measurement? <a href="https://github.com/vinayK34/photonllm/issues">Open an issue</a>.</p>
+</div>
+</main>
+<footer class="site-foot"><div class="site-foot-inner">
+<span><b>photonllm</b> · open-source LLM API speed benchmarks · measurements are reproducible with the free CLI</span>
+<span class="foot-links"><a href="/methodology/">Methodology</a><a href="/data/latest.json">Open data</a><a href="https://github.com/vinayK34/photonllm">Source</a><span>© 2026 Vinay Kumar · Apache-2.0</span></span>
+</div></footer>
+<script>
+document.getElementById('theme').onclick=function(){var d=document.documentElement,n=(d.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('photonllm-theme',n)}catch(e){}};
+document.querySelectorAll('table.sortable').forEach(function(t){t.querySelectorAll('th[data-k]').forEach(function(th,i){th.tabIndex=0;th.onclick=th.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter')return;var idx=Array.prototype.indexOf.call(th.parentNode.children,th),b=t.tBodies[0],rows=Array.from(b.rows),asc=th.dataset.dir!=='asc';rows.sort(function(x,y){var a=parseFloat(x.cells[idx].dataset.v),c=parseFloat(y.cells[idx].dataset.v);if(isNaN(a))return 1;if(isNaN(c))return -1;return asc?a-c:c-a});th.parentNode.querySelectorAll('th').forEach(function(h){h.removeAttribute('data-dir');h.removeAttribute('aria-sort')});th.dataset.dir=asc?'asc':'desc';th.setAttribute('aria-sort',asc?'ascending':'descending');rows.forEach(function(r,j){b.appendChild(r);var rk=r.querySelector('.rank');if(rk)rk.textContent=j+1})}})});
+</script>
+</body>
+</html>
